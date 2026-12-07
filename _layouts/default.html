@@ -66,18 +66,38 @@
     .wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 24px; }
 
     /* top bar */
-    .topbar { border-bottom: 1px solid var(--line); background: var(--bg); }
+    .topbar { position: relative; z-index: 20; border-bottom: 1px solid var(--line); background: var(--bg); }
     .topbar .wrap { display: flex; align-items: center; height: 64px; }
-    .topbar .brand { font-weight: 800; font-size: 16px; color: var(--ink);
+    .topbar .brand { font-weight: 800; font-size: 16px; color: var(--ink); white-space: nowrap;
       text-decoration: none; letter-spacing: -0.02em; }
     .topbar .spacer { flex: 1; }
-    .topbar .nav { font-size: 14px; color: var(--muted); text-decoration: none; }
-    .topbar .nav:hover { color: var(--accent); }
-    .theme-toggle { display: inline-flex; align-items: center; justify-content: center;
-      width: 36px; height: 36px; margin-left: 14px; padding: 0; cursor: pointer;
+    /* 메뉴: PC는 brand 오른쪽에 한 줄, 768px 미만은 메뉴 버튼으로 여는 패널 */
+    .menu { display: flex; align-items: center; gap: 4px; margin-left: 28px; }
+    .menu a { font-size: 14.5px; color: var(--muted); text-decoration: none; white-space: nowrap;
+      padding: 6px 10px; border-radius: 7px; }
+    .menu a:hover { color: var(--ink); background: var(--surface); }
+    .menu a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+    .menu .menu-ext { display: none; }
+    .tools { display: flex; align-items: center; gap: 8px; }
+    .tools .gh { font-size: 14px; color: var(--muted); text-decoration: none; margin-right: 6px; }
+    .tools .gh:hover { color: var(--accent); }
+    .icon-btn { display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; padding: 0; cursor: pointer; text-decoration: none;
       background: none; border: 1px solid var(--line-2); border-radius: 8px; color: var(--muted); }
-    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
-    .theme-toggle svg { width: 18px; height: 18px; }
+    .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .icon-btn[aria-current="page"] { color: var(--accent); border-color: var(--accent); }
+    .icon-btn svg { width: 18px; height: 18px; }
+    .menu-btn { display: none; }
+    @media (max-width: 767px) {
+      .menu { display: none; position: absolute; top: 64px; left: 0; right: 0; margin: 0;
+        flex-direction: column; align-items: stretch; gap: 0; padding: 8px 12px 12px;
+        background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 8px 16px rgba(0,0,0,.06); }
+      .topbar.open .menu { display: flex; }
+      .menu a { font-size: 16px; padding: 12px 10px; }
+      .menu .menu-ext { display: block; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 14px; }
+      .tools .gh { display: none; }
+      .menu-btn { display: inline-flex; }
+    }
 
     main { padding-bottom: 96px; }
     a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2.5px; }
@@ -175,17 +195,30 @@
 <body>
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="{{ '/' | relative_url }}">한목의 개발 블로그</a>
+      <a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      <nav class="menu" id="menu" aria-label="주 메뉴">
+        {% for item in site.nav %}<a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
+        {% endfor %}<a class="menu-ext" href="{{ site.profile.github }}" rel="me">GitHub</a>
+      </nav>
       <span class="spacer"></span>
-      <a class="nav" href="https://github.com/shm3041" rel="me">GitHub</a>
-      <button class="theme-toggle" id="theme-toggle" type="button"></button>
+      <div class="tools">
+        <a class="gh" href="{{ site.profile.github }}" rel="me">GitHub</a>
+        <a class="icon-btn" href="{{ '/search/' | relative_url }}" aria-label="검색" title="검색"{% if page.url == '/search/' %} aria-current="page"{% endif %}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </a>
+        <button class="icon-btn" id="theme-toggle" type="button"></button>
+        <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
   <main>{{ content }}</main>
 
   <footer class="site-foot">
-    <div class="wrap">한목이 {{ site.time | date: '%Y' }}년에 쓰고 정리합니다. <a href="https://github.com/shm3041/shm3041.github.io">소스 보기</a></div>
+    <div class="wrap">{{ site.author }}이 {{ site.time | date: '%Y' }}년에 쓰고 정리합니다.
+      <a href="{{ '/feed.xml' | relative_url }}">RSS</a> · <a href="https://github.com/shm3041/shm3041.github.io">소스 보기</a></div>
   </footer>
 
   <script>
@@ -219,6 +252,19 @@
       sys.addEventListener('change', function () {
         if (!root.getAttribute('data-theme')) { paint(); document.dispatchEvent(new Event('themechange')); }
       });
+    })();
+
+    /* 모바일 메뉴: 버튼으로 열고 닫음. 메뉴 밖을 누르거나 Esc를 누르면 닫힘 */
+    (function () {
+      var bar = document.querySelector('.topbar'), btn = document.getElementById('menu-btn');
+      function set(open) {
+        bar.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+      }
+      btn.addEventListener('click', function (e) { e.stopPropagation(); set(!bar.classList.contains('open')); });
+      document.addEventListener('click', function (e) { if (!bar.contains(e.target)) set(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
     })();
   </script>
   <script type="module">

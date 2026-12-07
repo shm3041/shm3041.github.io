@@ -4,6 +4,24 @@ author: 한목
 lang: ko-KR
 timezone: Asia/Seoul
 
+# 상단 메뉴 (순서대로 표시)
+nav:
+  - title: 카테고리
+    url: /categories/
+  - title: 태그
+    url: /tags/
+  - title: 아카이브
+    url: /archives/
+  - title: About
+    url: /about/
+
+# 홈 왼쪽 프로필
+profile:
+  name: 한목
+  avatar: https://github.com/shm3041.png
+  bio: C와 딥러닝, 네트워크 보안, 서버와 개발 도구를 공부하며 정리한 글을 모아 둡니다.
+  github: https://github.com/shm3041
+
 markdown: kramdown
 highlighter: rouge
 
