@@ -2,10 +2,16 @@
 layout: default
 ---
 <style>
-  .side { padding: 72px 0 32px; }
-  .side h1 { font-size: clamp(2rem, 6vw, 2.7rem); font-weight: 800; margin: 0 0 16px;
-    letter-spacing: -0.034em; line-height: 1.16; }
-  .side .intro { font-size: 16.5px; color: var(--muted); margin: 0; max-width: 48ch; line-height: 1.7; }
+  .side { padding: 48px 0 28px; }
+  /* 프로필: 모바일은 사진 옆에 이름, PC는 사진 아래에 이름 */
+  .profile { display: grid; grid-template-columns: 64px 1fr; column-gap: 16px; align-items: center; }
+  .profile .avatar { width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); }
+  .profile h1 { font-size: 1.45rem; font-weight: 800; margin: 0; letter-spacing: -0.03em; line-height: 1.3; }
+  .profile .who { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+  .side .intro { font-size: 15.5px; color: var(--muted); margin: 18px 0 0; max-width: 48ch; line-height: 1.7; }
+  .side .links { display: flex; gap: 14px; margin: 12px 0 0; font-size: 14px; }
+  .side .links a { color: var(--ink-2); text-decoration: none; }
+  .side .links a:hover { color: var(--accent); }
 
   /* 카테고리: 글 목록의 카테고리로 script가 만듦. 누르면 그 카테고리 글만 보임 */
   .cats { margin-top: 24px; }
@@ -34,16 +40,22 @@ layout: default
     color: var(--ink); transition: color .15s ease; }
   .posts a:hover .title { color: var(--accent); }
   .posts .desc { margin-top: 6px; font-size: 14.5px; color: var(--muted); line-height: 1.68; }
-  @media (max-width: 520px) { .side { padding: 48px 0 24px; } .posts .title { font-size: 1.1rem; } }
+  .posts .tags { margin-top: 10px; font-size: 13px; color: var(--faint); }
+  .posts .tags span + span { margin-left: 8px; }
+  @media (max-width: 520px) { .side { padding: 36px 0 20px; } .posts .title { font-size: 1.1rem; } }
 
   /* PC (1080px 이상): 왼쪽 = 블로그 소개 + 카테고리 목록(세로), 오른쪽 = 글 목록 */
   @media (min-width: 1080px) {
     .home { display: grid; grid-template-columns: 280px minmax(0, 1fr); column-gap: 56px;
       align-items: start; max-width: 1280px; margin: 0 auto; padding: 0 40px; }
     .home .wrap { max-width: none; padding: 0; }
-    .side { position: sticky; top: 0; padding: 40px 0; }
-    .side h1 { font-size: 1.375rem; letter-spacing: -0.024em; line-height: 1.3; margin: 0 0 10px; }
-    .side .intro { font-size: 14.5px; line-height: 1.75; }
+    /* 화면 높이보다 길면(낮은 노트북 화면, 카테고리가 많아질 때) 왼쪽 영역 안에서 스크롤 */
+    .side { position: sticky; top: 0; padding: 40px 0; max-height: 100vh; overflow-y: auto;
+      overscroll-behavior: contain; scrollbar-width: thin; }
+    .profile { display: block; }
+    .profile .avatar { width: 96px; height: 96px; margin-bottom: 16px; }
+    .profile h1 { font-size: 1.3rem; }
+    .side .intro { font-size: 14.5px; line-height: 1.75; margin-top: 12px; }
     .cats { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
     .cats-title { display: block; margin: 0 0 8px; padding: 0 12px; font-size: 12.5px; font-weight: 700; color: var(--faint); }
     .cats ul { display: block; }
@@ -59,8 +71,15 @@ layout: default
 <div class="home">
 <aside class="side">
   <div class="wrap">
-    <h1>한목의 개발 블로그</h1>
-    <p class="intro">C와 딥러닝, 네트워크 보안, 개발 도구를 공부하며 정리한 글을 모아 둡니다.</p>
+    <div class="profile">
+      <img class="avatar" src="{{ site.profile.avatar }}" alt="" width="96" height="96">
+      <div>
+        <h1>{{ site.title }}</h1>
+        <p class="who">{{ site.profile.name }}</p>
+      </div>
+    </div>
+    <p class="intro">{{ site.profile.bio }}</p>
+    <p class="links"><a href="{{ site.profile.github }}" rel="me">GitHub</a><a href="{{ '/about/' | relative_url }}">About</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a></p>
     <nav class="cats" id="cats" aria-label="카테고리" hidden>
       <p class="cats-title">카테고리</p>
       <ul id="cat-list"></ul>
@@ -80,6 +99,7 @@ layout: default
         </div>
         <div class="title">{{ post.title }}</div>
         {% if post.description %}<div class="desc">{{ post.description }}</div>{% endif %}
+        {% if post.tags.size > 0 %}<div class="tags">{% for t in post.tags %}<span>#{{ t }}</span>{% endfor %}</div>{% endif %}
       </a>
     </li>
     {% endfor %}
