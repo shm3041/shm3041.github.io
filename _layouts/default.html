@@ -100,13 +100,8 @@
 
     /* tables */
     /* 표는 script가 .table-wrap으로 감쌈: 표는 본문 폭을 다 쓰고, 화면보다 넓으면 .table-wrap 안에서 가로 스크롤.
-       가려진 쪽 가장자리에 그림자를 보여 옆으로 더 있다는 것을 알림 (background-attachment local/scroll) */
-    .table-wrap { margin: 1.6em 0; overflow-x: auto;
-      background:
-        linear-gradient(to right, var(--bg) 40%, transparent) left center / 32px 100% no-repeat local,
-        linear-gradient(to left, var(--bg) 40%, transparent) right center / 32px 100% no-repeat local,
-        radial-gradient(farthest-side at 0 50%, var(--edge), transparent) left center / 12px 100% no-repeat scroll,
-        radial-gradient(farthest-side at 100% 50%, var(--edge), transparent) right center / 12px 100% no-repeat scroll; }
+       가려진 쪽 가장자리 그림자는 아래 .table-wrap, .mermaid 공통 규칙 (background-attachment local/scroll) */
+    .table-wrap { margin: 1.6em 0; overflow-x: auto; }
     .table-wrap > table { margin: 0; }
     td code { white-space: nowrap; }
     table { border-collapse: collapse; width: 100%; margin: 1.6em 0; font-size: .95em; }
@@ -121,7 +116,13 @@
 
     hr { border: none; border-top: 1px solid var(--line); margin: 2.6em 0; }
     img { max-width: 100%; border-radius: 8px; }
-    .mermaid { text-align: center; margin: 1.9em 0; }
+    .mermaid { text-align: center; margin: 1.9em 0; overflow-x: auto; }
+    .table-wrap, .mermaid {
+      background:
+        linear-gradient(to right, var(--bg) 40%, transparent) left center / 32px 100% no-repeat local,
+        linear-gradient(to left, var(--bg) 40%, transparent) right center / 32px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, var(--edge), transparent) left center / 12px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, var(--edge), transparent) right center / 12px 100% no-repeat scroll; }
     /* 연결선 라벨 배경을 페이지 배경과 맞춤 (mermaid 기본값은 회색 상자). mermaid가 #id 선택자로 넣는 style보다 우선하도록 !important */
     .mermaid .edgeLabel, .mermaid .edgeLabel p, .mermaid .labelBkg { background-color: var(--bg) !important; }
     .mermaid .edgeLabel rect { fill: var(--bg) !important; }
@@ -182,6 +183,11 @@
     mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral',
       fontFamily: '"Pretendard Variable", Pretendard, sans-serif' });
     try { await mermaid.run({ querySelector: '.mermaid' }); } catch (e) {}
+    // 좁은 화면에서 다이어그램이 원래 크기의 0.75배보다 작아지지 않게 함 (글자 판독용). 넘치면 .mermaid 안에서 가로 스크롤
+    document.querySelectorAll('.mermaid svg').forEach(function (svg) {
+      var vb = svg.viewBox && svg.viewBox.baseVal;
+      if (vb && vb.width) svg.style.minWidth = Math.round(vb.width * 0.75) + 'px';
+    });
   </script>
 </body>
 </html>
