@@ -1,0 +1,15 @@
+---
+layout: page
+title: 아카이브
+permalink: /archives/
+lead: 올린 날짜 순으로 모았습니다.
+---
+{% assign years = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
+{% for y in years %}
+<section class="group" id="y{{ y.name }}">
+  <h2>{{ y.name }}년<span class="n">{{ y.items.size }}편</span></h2>
+  <ul class="plist">
+    {% for p in y.items %}{% include post-row.html post=p %}{% endfor %}
+  </ul>
+</section>
+{% endfor %}
