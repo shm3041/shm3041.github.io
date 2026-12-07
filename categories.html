@@ -1,0 +1,18 @@
+---
+layout: page
+title: 카테고리
+permalink: /categories/
+---
+{% assign groups = site.posts | group_by_exp: "p", "p.categories | first" %}
+<nav class="chips" aria-label="카테고리 바로가기">
+  {% for g in groups %}<a href="#{{ g.name }}">{{ g.name }}<span class="n">{{ g.items.size }}</span></a>
+  {% endfor %}
+</nav>
+{% for g in groups %}
+<section class="group" id="{{ g.name }}">
+  <h2>{{ g.name }}<span class="n">{{ g.items.size }}편</span></h2>
+  <ul class="plist">
+    {% for p in g.items %}{% include post-row.html post=p %}{% endfor %}
+  </ul>
+</section>
+{% endfor %}

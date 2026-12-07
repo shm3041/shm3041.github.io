@@ -1,0 +1,46 @@
+---
+layout: default
+---
+<style>
+  /* 일반 페이지 (카테고리·태그·아카이브·About·검색·404) */
+  .page { padding: 54px 0 8px; }
+  .page-head h1 { font-size: clamp(1.7rem, 5vw, 2.1rem); font-weight: 800; margin: 0;
+    line-height: 1.24; letter-spacing: -0.03em; }
+  .page-head .lead { margin: 10px 0 0; font-size: 15.5px; color: var(--muted); }
+  @media (min-width: 1080px) { .page.wrap { max-width: 880px; } }
+
+  /* 칩 목록: 카테고리·태그 바로가기 */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
+  .chips a { font-size: 14px; line-height: 1.4; color: var(--ink-2); text-decoration: none;
+    border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 13px; }
+  .chips a:hover { color: var(--accent); border-color: var(--accent); }
+  .chips .n { margin-left: 6px; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+  /* 묶음(카테고리별·태그별·연도별) */
+  .group { scroll-margin-top: 24px; }
+  .group h2 { display: flex; align-items: baseline; gap: 10px; font-size: 1.2rem; margin: 2.2em 0 .5em; }
+  .group h2 .n { font-size: 14px; font-weight: 600; color: var(--faint); }
+  .group:target h2 { color: var(--accent); }
+
+  /* 글 한 줄: 제목 + 카테고리·날짜 */
+  .plist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .plist li { margin: 0; border-bottom: 1px solid var(--line); }
+  .plist a { display: flex; align-items: baseline; gap: 16px; padding: 13px 4px;
+    color: var(--ink); text-decoration: none; }
+  .plist a:hover { background: var(--surface); }
+  .plist a:hover .prow-title { color: var(--accent); }
+  .prow-title { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 600; line-height: 1.5; }
+  .prow-meta { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .prow-meta .cat { color: var(--accent); font-weight: 700; margin-right: 8px; }
+  @media (max-width: 600px) {
+    .plist a { flex-direction: column; gap: 3px; }
+  }
+</style>
+
+<div class="wrap page">
+  <header class="page-head">
+    <h1>{{ page.title }}</h1>
+    {% if page.lead %}<p class="lead">{{ page.lead }}</p>{% endif %}
+  </header>
+  {{ content }}
+</div>
