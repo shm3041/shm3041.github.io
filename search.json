@@ -1,0 +1,16 @@
+---
+layout: null
+permalink: /search.json
+---
+{% comment %}
+  본문에서 mermaid 다이어그램 원문(<pre><code class="language-mermaid"> ... </code></pre>)은 빼고 넣음: 검색 결과 미리보기에 그래프 문법이 보이지 않게 함
+{% endcomment %}
+[{% for p in site.posts %}{% assign parts = p.content | split: '<pre><code class="language-mermaid">' %}{% capture body %}{% for part in parts %}{% if forloop.first %}{{ part }}{% else %}{% assign rest = part | split: '</code></pre>' %}{% for x in rest offset: 1 %}{{ x }}{% endfor %}{% endif %}{% endfor %}{% endcapture %}
+  {"title": {{ p.title | jsonify }},
+   "url": {{ p.url | relative_url | jsonify }},
+   "date": {{ p.date | date: '%Y.%m.%d' | jsonify }},
+   "category": {{ p.categories | first | jsonify }},
+   "tags": {{ p.tags | jsonify }},
+   "description": {{ p.description | jsonify }},
+   "content": {{ body | strip_html | normalize_whitespace | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}
+]

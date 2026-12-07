@@ -1,0 +1,89 @@
+---
+layout: page
+title: 검색
+permalink: /search/
+lead: 제목, 설명, 태그, 본문에서 찾습니다. 여러 단어를 띄어 쓰면 모두 들어 있는 글만 나옵니다.
+---
+<style>
+  .search-box { margin: 26px 0 6px; }
+  .search-box input { width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+    padding: 12px 16px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg); }
+  .search-box input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .search-status { margin: 14px 0 10px; font-size: 13.5px; color: var(--faint); }
+  .results { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .results li { margin: 0; border-bottom: 1px solid var(--line); }
+  .results a { display: block; padding: 18px 4px; color: inherit; text-decoration: none; }
+  .results a:hover { background: var(--surface); }
+  .results .meta { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .results .meta .cat { color: var(--accent); font-weight: 700; margin-right: 8px; }
+  .results .t { font-size: 1.08rem; font-weight: 700; color: var(--ink); line-height: 1.45; }
+  .results a:hover .t { color: var(--accent); }
+  .results .snip { margin-top: 6px; font-size: 14px; color: var(--muted); line-height: 1.65; }
+  .results mark { background: var(--accent-soft); color: var(--accent); border-radius: 3px; padding: 0 2px; }
+</style>
+
+<form class="search-box" role="search" action="{{ '/search/' | relative_url }}" onsubmit="return false">
+  <input id="q" name="q" type="search" placeholder="검색어 입력 (예: nginx, 셀프 어텐션)" autocomplete="off" aria-label="검색어">
+</form>
+<p class="search-status" id="status" aria-live="polite"></p>
+<ul class="results" id="results" hidden></ul>
+
+<script>
+  (function () {
+    var input = document.getElementById('q'), status = document.getElementById('status'), list = document.getElementById('results');
+    var posts = null;
+    function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+    function mark(text, terms) {
+      var out = esc(text);
+      terms.forEach(function (t) { out = out.replace(new RegExp('(' + reEsc(esc(t)) + ')', 'gi'), '<mark>$1</mark>'); });
+      return out;
+    }
+    // 본문에서 첫 검색어 주변 120자 정도를 잘라 보여 줌
+    function snippet(p, terms) {
+      var body = p.content, low = body.toLowerCase(), at = -1;
+      for (var i = 0; i < terms.length && at < 0; i++) at = low.indexOf(terms[i]);
+      if (at < 0) return p.description || '';
+      var s = Math.max(0, at - 50), e = Math.min(body.length, at + 90);
+      return (s > 0 ? '… ' : '') + body.slice(s, e) + (e < body.length ? ' …' : '');
+    }
+    function run() {
+      var q = input.value.trim();
+      history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
+      if (!q) { list.hidden = true; status.textContent = '전체 ' + posts.length + '편에서 찾습니다.'; return; }
+      var terms = q.toLowerCase().split(/\s+/);
+      var hits = [];
+      posts.forEach(function (p) {
+        var head = (p.title + ' ' + p.description + ' ' + p.category + ' ' + p.tags.join(' ')).toLowerCase();
+        var all = head + ' ' + p.content.toLowerCase();
+        if (!terms.every(function (t) { return all.indexOf(t) >= 0; })) return;
+        // 정렬 점수: 제목에 있으면 3, 설명·태그·카테고리에 있으면 2, 본문에만 있으면 1
+        var score = 0, title = p.title.toLowerCase();
+        terms.forEach(function (t) { score += title.indexOf(t) >= 0 ? 3 : head.indexOf(t) >= 0 ? 2 : 1; });
+        hits.push({ p: p, score: score });
+      });
+      hits.sort(function (a, b) { return b.score - a.score; });
+      status.textContent = '"' + q + '" 검색 결과 ' + hits.length + '편';
+      list.innerHTML = hits.map(function (h) {
+        var p = h.p;
+        return '<li><a href="' + esc(p.url) + '"><div class="meta"><span class="cat">' + esc(p.category || '') + '</span>' + esc(p.date) + '</div>' +
+          '<div class="t">' + mark(p.title, terms) + '</div><div class="snip">' + mark(snippet(p, terms), terms) + '</div></a></li>';
+      }).join('');
+      list.hidden = hits.length === 0;
+    }
+    // strip_html은 &lt; 같은 HTML entity를 그대로 남기므로 글자로 되돌림
+    var ta = document.createElement('textarea');
+    function decode(s) { ta.innerHTML = s || ''; return ta.value; }
+    fetch('{{ "/search.json" | relative_url }}').then(function (r) { return r.json(); }).then(function (data) {
+      posts = data.map(function (p) {
+        p.title = decode(p.title); p.description = decode(p.description); p.content = decode(p.content);
+        p.tags = p.tags || []; return p;
+      });
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) input.value = q;
+      run();
+      input.addEventListener('input', run);
+    }).catch(function () { status.textContent = '검색 데이터를 불러오지 못했습니다.'; });
+    input.focus();
+  })();
+</script>
