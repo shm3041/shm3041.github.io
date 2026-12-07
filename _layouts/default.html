@@ -122,6 +122,10 @@
       body { font-size: 16px; } .wrap { padding: 0 18px; }
       h1 { font-size: 1.64rem; } h2 { font-size: 1.26rem; }
     }
+    /* PC (1080px 이상): 상단바·바닥글을 페이지 폭 1080px에 맞춤 */
+    @media (min-width: 1080px) {
+      .topbar .wrap, .site-foot .wrap { max-width: 1080px; }
+    }
   </style>
 </head>
 <body>
