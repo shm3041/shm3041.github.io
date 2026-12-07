@@ -27,8 +27,26 @@ layout: default
   .post-body > h1:first-child { display: none; }
   .post-nav a { font-size: 14.5px; text-decoration: none; }
   .post-nav a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* 오른쪽 목차: PC(1080px 이상)에서만 보임 */
+  .toc-side { display: none; }
+  @media (min-width: 1080px) {
+    .post-layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; column-gap: 48px;
+      align-items: start; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .post-layout .wrap { max-width: none; padding: 0; }
+    .toc { display: none; }
+    .toc-side { display: block; position: sticky; top: 32px; margin-top: 54px;
+      max-height: calc(100vh - 64px); overflow-y: auto; overscroll-behavior: contain; }
+    .toc-side .toc-title { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .toc-side ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line); }
+    .toc-side li { margin: 0; }
+    .toc-side a { display: block; margin-left: -1px; padding: 5px 0 5px 14px; border-left: 2px solid transparent;
+      font-size: 13.5px; line-height: 1.5; color: var(--muted); text-decoration: none; }
+    .toc-side a:hover { color: var(--ink); }
+  }
 </style>
 
+<div class="post-layout">
 <article>
   <header class="post-head">
     <div class="wrap">
@@ -51,6 +69,11 @@ layout: default
     <nav class="post-nav"><a href="{{ '/' | relative_url }}">← 글 목록으로 돌아가기</a></nav>
   </div>
 </article>
+<aside class="toc-side" id="toc-side" aria-label="목차">
+  <p class="toc-title">목차</p>
+  <ol id="toc-side-list"></ol>
+</aside>
+</div>
 
 <script>
   (function () {
@@ -59,15 +82,22 @@ layout: default
     var min = Math.max(1, Math.round(chars / 450));
     document.getElementById('readtime').textContent = '약 ' + min + '분 읽기';
     var list = document.getElementById('toc-list');
+    var sideList = document.getElementById('toc-side-list');
     var hs = body.querySelectorAll('h2');
-    if (hs.length < 2) { document.getElementById('toc').style.display = 'none'; return; }
+    if (hs.length < 2) {
+      document.getElementById('toc').style.display = 'none';
+      document.getElementById('toc-side').style.display = 'none';
+      return;
+    }
     hs.forEach(function (h, i) {
       if (!h.id) h.id = 'sec-' + i;
-      var li = document.createElement('li');
-      var a = document.createElement('a');
-      a.href = '#' + h.id;
-      a.textContent = h.textContent.trim();
-      li.appendChild(a); list.appendChild(li);
+      [list, sideList].forEach(function (ol) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = h.textContent.trim();
+        li.appendChild(a); ol.appendChild(li);
+      });
     });
   })();
 </script>
