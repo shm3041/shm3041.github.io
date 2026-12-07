@@ -1,0 +1,42 @@
+---
+layout: page
+title: 태그
+permalink: /tags/
+lead: 태그를 누르면 그 태그가 붙은 글이 아래에 나옵니다.
+---
+<style>
+  /* 고른 태그(주소의 #태그)의 묶음만 보임 */
+  .tag-groups .group { display: none; }
+  .tag-groups .group:target { display: block; }
+  .chips a[aria-current="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+</style>
+{% comment %}
+  태그를 글 수가 많은 순(같으면 이름 순)으로 정렬: "(999-글 수)#태그" 문자열을 만들어 정렬한 뒤 태그 이름만 꺼냄
+{% endcomment %}
+{% capture keys %}{% for t in site.tags %}{% assign inv = 999 | minus: t[1].size %}{{ inv | prepend: '000' | slice: -3, 3 }}#{{ t[0] }}|{% endfor %}{% endcapture %}
+{% assign keys = keys | split: '|' | sort %}
+<nav class="chips" aria-label="태그 바로가기">
+  {% for k in keys %}{% assign name = k | split: '#' | last %}<a href="#{{ name }}">{{ name }}<span class="n">{{ site.tags[name].size }}</span></a>
+  {% endfor %}
+</nav>
+<div class="tag-groups">
+{% for k in keys %}{% assign name = k | split: '#' | last %}
+<section class="group" id="{{ name }}">
+  <h2>#{{ name }}<span class="n">{{ site.tags[name].size }}편</span></h2>
+  <ul class="plist">
+    {% for p in site.tags[name] %}{% include post-row.html post=p %}{% endfor %}
+  </ul>
+</section>
+{% endfor %}
+</div>
+<script>
+  (function () {
+    function mark() {
+      var h = decodeURIComponent(location.hash.slice(1));
+      document.querySelectorAll('.chips a').forEach(function (a) {
+        a.setAttribute('aria-current', decodeURIComponent(a.hash.slice(1)) === h ? 'true' : 'false');
+      });
+    }
+    mark(); window.addEventListener('hashchange', mark);
+  })();
+</script>
