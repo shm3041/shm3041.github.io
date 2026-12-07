@@ -43,6 +43,7 @@ layout: default
     .toc-side a { display: block; margin-left: -1px; padding: 5px 0 5px 14px; border-left: 2px solid transparent;
       font-size: 13.5px; line-height: 1.5; color: var(--muted); text-decoration: none; }
     .toc-side a:hover { color: var(--ink); }
+    .toc-side a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
   }
 </style>
 
@@ -99,5 +100,53 @@ layout: default
         li.appendChild(a); ol.appendChild(li);
       });
     });
+
+    // 오른쪽 목차에서 지금 읽는 절 강조
+    var side = document.getElementById('toc-side');
+    var links = sideList.querySelectorAll('a');
+    var clicked = -1;   // 목차를 눌러 이동한 절 (페이지 끝이라 화면 위까지 못 올라가는 절 대비)
+    var clickedSeen = false, current = -1, ticking = false;
+    function activate(i) {
+      if (i === current) return;
+      if (current >= 0) { links[current].classList.remove('active'); links[current].removeAttribute('aria-current'); }
+      current = i;
+      if (i < 0) return;
+      links[i].classList.add('active'); links[i].setAttribute('aria-current', 'true');
+      var a = links[i], top = a.offsetTop;   // sticky인 side가 offsetParent
+      if (top < side.scrollTop || top + a.offsetHeight > side.scrollTop + side.clientHeight) {
+        side.scrollTop = top - side.clientHeight / 2;
+      }
+    }
+    function update() {
+      ticking = false;
+      if (getComputedStyle(side).display === 'none') return;
+      if (clicked >= 0) {
+        var r = hs[clicked].getBoundingClientRect();
+        if (r.top >= 0 && r.top < window.innerHeight) { clickedSeen = true; activate(clicked); return; }
+        if (!clickedSeen) return;   // 아직 이동 중
+        clicked = -1;
+      }
+      var line = 100, idx = -1;
+      for (var i = 0; i < hs.length; i++) {
+        if (hs[i].getBoundingClientRect().top <= line) idx = i; else break;
+      }
+      var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (atBottom) {
+        for (var j = hs.length - 1; j > idx; j--) {
+          if (hs[j].getBoundingClientRect().top < window.innerHeight) { idx = j; break; }
+        }
+      }
+      activate(idx);
+    }
+    function schedule() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    links.forEach(function (a, i) {
+      a.addEventListener('click', function () { clicked = i; clickedSeen = false; activate(i); });
+    });
+    ['wheel', 'touchstart', 'keydown'].forEach(function (t) {
+      window.addEventListener(t, function () { clicked = -1; }, { passive: true });
+    });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
   })();
 </script>
