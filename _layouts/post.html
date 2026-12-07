@@ -24,8 +24,31 @@ layout: default
 
   .post-body { padding-top: 12px; }
   .post-body > h1:first-child { display: none; }
-  .post-nav a { font-size: 14.5px; text-decoration: none; }
-  .post-nav a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .post-head .cat { text-decoration: none; }
+  .post-head .cat:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* 글 아래: 태그, 이전·다음 글, 같은 카테고리 글 (#post-body 밖이라 목차·읽는 시간 계산에 들어가지 않음) */
+  .post-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 36px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .post-tags a { font-size: 13.5px; color: var(--ink-2); text-decoration: none;
+    background: var(--surface-2); border-radius: 6px; padding: 4px 10px; }
+  .post-tags a:hover { color: var(--accent); background: var(--accent-soft); }
+  .post-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+  .post-pn a { display: block; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 10px;
+    color: var(--ink); text-decoration: none; }
+  .post-pn a:hover { border-color: var(--accent); }
+  .post-pn a:hover .t { color: var(--accent); }
+  .post-pn .next { grid-column: 2; text-align: right; }
+  .post-pn .lbl { display: block; font-size: 12.5px; color: var(--muted); }
+  .post-pn .t { display: block; margin-top: 3px; font-size: 14.5px; font-weight: 600; line-height: 1.5; }
+  .post-related { margin-top: 44px; }
+  .post-related .rel-title { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--ink); }
+  .post-back { margin: 32px 0 0; font-size: 14.5px; }
+  .post-back a { text-decoration: none; }
+  .post-back a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 600px) {
+    .post-pn { grid-template-columns: 1fr; }
+    .post-pn .next { grid-column: auto; }
+  }
 
   /* 오른쪽 목차: PC(1080px 이상)에서만 보임 */
   .toc-side { display: none; }
@@ -59,7 +82,7 @@ layout: default
   <header class="post-head">
     <div class="wrap">
       <div class="meta">
-        {% if page.categories.size > 0 %}<span class="cat">{{ page.categories | first }}</span><span class="sep">·</span>{% endif %}
+        {% if page.categories.size > 0 %}{% assign cat = page.categories | first %}<a class="cat" href="{{ '/categories/' | relative_url }}#{{ cat }}">{{ cat }}</a><span class="sep">·</span>{% endif %}
         <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y년 %m월 %d일' }}</time>
         <span class="sep">·</span><span id="readtime"></span>
       </div>
@@ -73,9 +96,26 @@ layout: default
 
   <div class="wrap post-body" id="post-body">
     {{ content }}
-    <hr>
-    <nav class="post-nav"><a href="{{ '/' | relative_url }}">← 글 목록으로 돌아가기</a></nav>
   </div>
+  <footer class="wrap post-foot">
+    {% if page.tags.size > 0 %}
+    <div class="post-tags">{% for t in page.tags %}<a href="{{ '/tags/' | relative_url }}#{{ t }}">#{{ t }}</a>{% endfor %}</div>
+    {% endif %}
+    {% comment %} Jekyll의 page.previous는 이전(더 오래된) 글, page.next는 다음(더 최근) 글 {% endcomment %}
+    <nav class="post-pn" aria-label="이전·다음 글">
+      {% if page.previous %}<a class="prev" href="{{ page.previous.url | relative_url }}"><span class="lbl">← 이전 글</span><span class="t">{{ page.previous.title }}</span></a>{% endif %}
+      {% if page.next %}<a class="next" href="{{ page.next.url | relative_url }}"><span class="lbl">다음 글 →</span><span class="t">{{ page.next.title }}</span></a>{% endif %}
+    </nav>
+    {% assign n = 0 %}
+    {% capture related %}{% for p in site.posts %}{% assign pc = p.categories | first %}{% if pc == cat and p.url != page.url and n < 3 %}{% assign n = n | plus: 1 %}{% include post-row.html post=p %}{% endif %}{% endfor %}{% endcapture %}
+    {% if n > 0 %}
+    <section class="post-related">
+      <h2 class="rel-title">{{ cat }} 카테고리의 다른 글</h2>
+      <ul class="plist">{{ related }}</ul>
+    </section>
+    {% endif %}
+    <p class="post-back"><a href="{{ '/' | relative_url }}">← 글 목록으로 돌아가기</a></p>
+  </footer>
 </article>
 <aside class="toc-side" id="toc-side" aria-label="목차">
   <p class="toc-title">목차</p>
