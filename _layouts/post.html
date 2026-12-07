@@ -30,8 +30,8 @@ layout: default
   /* 오른쪽 목차: PC(1080px 이상)에서만 보임 */
   .toc-side { display: none; }
   @media (min-width: 1080px) {
-    .post-layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; column-gap: 48px;
-      align-items: start; max-width: 1080px; margin: 0 auto -96px; padding: 0 24px; }
+    .post-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 56px;
+      align-items: start; max-width: 1280px; margin: 0 auto -96px; padding: 0 40px; }
     /* main 아래 여백 96px을 본문 열 안으로 옮김: 목차가 붙어 있는 구간(grid 행)이 96px 길어지고 페이지 높이는 그대로 */
     .post-layout > article { padding-bottom: 96px; }
     .post-layout .wrap { max-width: none; padding: 0; }

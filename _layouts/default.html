@@ -140,9 +140,10 @@
       /* 좁은 화면에서 표 열이 한두 글자 폭으로 눌리지 않게 함 (넘치면 .table-wrap 안에서 가로 스크롤) */
       th, td { min-width: 6em; }
     }
+    @media (min-width: 768px) and (max-width: 1079px) { .wrap { max-width: 880px; } }
     /* PC (1080px 이상): 상단바·바닥글을 페이지 폭 1080px에 맞춤 */
     @media (min-width: 1080px) {
-      .topbar .wrap, .site-foot .wrap { max-width: 1080px; }
+      .topbar .wrap, .site-foot .wrap { max-width: 1280px; padding-left: 40px; padding-right: 40px; }
     }
   </style>
 </head>
