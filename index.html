@@ -2,18 +2,27 @@
 layout: default
 ---
 <style>
-  .hero { padding: 72px 0 40px; }
-  .hero h1 { font-size: clamp(2rem, 6vw, 2.7rem); font-weight: 800; margin: 0 0 16px;
+  .side { padding: 72px 0 32px; }
+  .side h1 { font-size: clamp(2rem, 6vw, 2.7rem); font-weight: 800; margin: 0 0 16px;
     letter-spacing: -0.034em; line-height: 1.16; }
-  .hero .intro { font-size: 16.5px; color: var(--muted); margin: 0 0 24px; max-width: 48ch; line-height: 1.7; }
-  .hero .topics { display: flex; flex-wrap: wrap; gap: 7px; }
-  .hero .topics span { font-size: 13px; color: var(--muted);
-    padding: 5px 11px; border: 1px solid var(--line); border-radius: 7px; }
+  .side .intro { font-size: 16.5px; color: var(--muted); margin: 0; max-width: 48ch; line-height: 1.7; }
+
+  /* 카테고리: 글 목록의 카테고리로 script가 만듦. 누르면 그 카테고리 글만 보임 */
+  .cats { margin-top: 24px; }
+  .cats-title { display: none; }
+  .cats ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+  .cats li { margin: 0; }
+  .cats button { font: inherit; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); cursor: pointer;
+    background: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 13px; }
+  .cats button .n { margin-left: 6px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .cats button:hover { border-color: var(--accent); color: var(--accent); }
+  .cats button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent);
+    background: var(--accent-soft); font-weight: 700; }
+  .cats button[aria-pressed="true"] .n { color: var(--accent); }
 
   .list-head { font-size: 13.5px; color: var(--faint); padding: 14px 0 2px; }
-  .posts { list-style: none; margin: 0 0 20px; padding: 0; }
+  .posts { list-style: none; margin: 0 0 20px; padding: 0; border-bottom: 1px solid var(--line); }
   .posts li { border-top: 1px solid var(--line); }
-  .posts li:last-child { border-bottom: 1px solid var(--line); }
   .posts a { display: block; text-decoration: none; color: inherit;
     padding: 24px 4px; transition: background .15s ease; }
   .posts a:hover { background: var(--surface); }
@@ -25,37 +34,46 @@ layout: default
     color: var(--ink); transition: color .15s ease; }
   .posts a:hover .title { color: var(--accent); }
   .posts .desc { margin-top: 6px; font-size: 14.5px; color: var(--muted); line-height: 1.68; }
-  @media (max-width: 520px) { .hero { padding: 48px 0 28px; } .posts .title { font-size: 1.1rem; } }
+  @media (max-width: 520px) { .side { padding: 48px 0 24px; } .posts .title { font-size: 1.1rem; } }
 
-  /* PC (1080px 이상): 왼쪽 소개 영역 + 오른쪽 글 목록 */
+  /* PC (1080px 이상): 왼쪽 = 블로그 소개 + 카테고리 목록(세로), 오른쪽 = 글 목록 */
   @media (min-width: 1080px) {
     .home { display: grid; grid-template-columns: 280px minmax(0, 1fr); column-gap: 56px;
       align-items: start; max-width: 1280px; margin: 0 auto; padding: 0 40px; }
     .home .wrap { max-width: none; padding: 0; }
-    .hero { position: sticky; top: 0; padding: 40px 0; }
-    .hero h1 { font-size: 1.75rem; margin-bottom: 12px; }
-    .hero .intro { font-size: 15px; margin-bottom: 20px; }
+    .side { position: sticky; top: 0; padding: 40px 0; }
+    .side h1 { font-size: 1.375rem; letter-spacing: -0.024em; line-height: 1.3; margin: 0 0 10px; }
+    .side .intro { font-size: 14.5px; line-height: 1.75; }
+    .cats { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .cats-title { display: block; margin: 0 0 8px; padding: 0 12px; font-size: 12.5px; font-weight: 700; color: var(--faint); }
+    .cats ul { display: block; }
+    .cats li + li { margin-top: 2px; }
+    .cats button { display: flex; justify-content: space-between; align-items: center; width: 100%;
+      text-align: left; font-size: 14.5px; border: none; border-radius: 8px; padding: 8px 12px; }
+    .cats button:hover { background: var(--surface); }
+    .cats button[aria-pressed="true"] { background: var(--accent-soft); }
     .list-head { padding-top: 40px; }
   }
 </style>
 
 <div class="home">
-<section class="hero">
+<aside class="side">
   <div class="wrap">
     <h1>한목의 개발 블로그</h1>
     <p class="intro">C와 딥러닝, 네트워크 보안, 개발 도구를 공부하며 정리한 글을 모아 둡니다.</p>
-    <div class="topics">
-      <span>C / C++</span><span>딥러닝</span><span>네트워크 보안</span><span>Git</span><span>AI 도구</span>
-    </div>
+    <nav class="cats" id="cats" aria-label="카테고리" hidden>
+      <p class="cats-title">카테고리</p>
+      <ul id="cat-list"></ul>
+    </nav>
   </div>
-</section>
+</aside>
 
 <div class="wrap">
-  <div class="list-head">전체 {{ site.posts | size }}편</div>
-  <ul class="posts">
+  <div class="list-head" id="list-head">전체 {{ site.posts | size }}편</div>
+  <ul class="posts" id="posts">
     {% assign ordered = site.posts | sort: 'order' %}
     {% for post in ordered %}
-    <li>
+    <li data-cat="{{ post.categories | first }}">
       <a href="{{ post.url | relative_url }}">
         <div class="meta">
           {% if post.categories.size > 0 %}<span class="cat">{{ post.categories | first }}</span><span class="sep">·</span>{% endif %}
@@ -69,3 +87,46 @@ layout: default
   </ul>
 </div>
 </div>
+
+<script>
+  (function () {
+    var items = [].slice.call(document.querySelectorAll('#posts > li'));
+    var list = document.getElementById('cat-list');
+    var head = document.getElementById('list-head');
+    var counts = {}, order = [];
+    items.forEach(function (li) {
+      var c = li.getAttribute('data-cat');
+      if (!c) return;
+      if (!(c in counts)) { counts[c] = 0; order.push(c); }
+      counts[c]++;
+    });
+    function add(label, cat, n) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      var name = document.createElement('span');
+      var num = document.createElement('span');
+      b.type = 'button';
+      b.setAttribute('data-cat', cat);
+      b.setAttribute('aria-pressed', cat === '' ? 'true' : 'false');
+      name.textContent = label;
+      num.className = 'n'; num.textContent = n;
+      b.appendChild(name); b.appendChild(num); li.appendChild(b); list.appendChild(li);
+    }
+    add('전체', '', items.length);
+    order.forEach(function (c) { add(c, c, counts[c]); });
+    document.getElementById('cats').hidden = false;
+
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      var cat = b.getAttribute('data-cat'), shown = 0;
+      list.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      items.forEach(function (li) {
+        var show = !cat || li.getAttribute('data-cat') === cat;
+        li.hidden = !show;
+        if (show) shown++;
+      });
+      head.textContent = (cat || '전체') + ' ' + shown + '편';
+    });
+  })();
+</script>
