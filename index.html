@@ -26,8 +26,20 @@ layout: default
   .posts a:hover .title { color: var(--accent); }
   .posts .desc { margin-top: 6px; font-size: 14.5px; color: var(--muted); line-height: 1.68; }
   @media (max-width: 520px) { .hero { padding: 48px 0 28px; } .posts .title { font-size: 1.1rem; } }
+
+  /* PC (1080px 이상): 왼쪽 소개 영역 + 오른쪽 글 목록 */
+  @media (min-width: 1080px) {
+    .home { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 48px;
+      align-items: start; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .home .wrap { max-width: none; padding: 0; }
+    .hero { position: sticky; top: 0; padding: 40px 0; }
+    .hero h1 { font-size: 1.75rem; margin-bottom: 12px; }
+    .hero .intro { font-size: 15px; margin-bottom: 20px; }
+    .list-head { padding-top: 40px; }
+  }
 </style>
 
+<div class="home">
 <section class="hero">
   <div class="wrap">
     <h1>한목의 개발 블로그</h1>
@@ -55,4 +67,5 @@ layout: default
     </li>
     {% endfor %}
   </ul>
+</div>
 </div>
