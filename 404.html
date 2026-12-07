@@ -1,0 +1,15 @@
+---
+layout: page
+title: 페이지를 찾을 수 없습니다
+permalink: /404.html
+lead: 주소가 바뀌었거나 없는 페이지입니다. 아래에서 찾아보세요.
+---
+<p style="margin-top:28px">
+  <a href="{{ '/' | relative_url }}">홈으로 가기</a> ·
+  <a href="{{ '/search/' | relative_url }}">검색</a> ·
+  <a href="{{ '/archives/' | relative_url }}">전체 글 목록</a>
+</p>
+<h2 style="font-size:1.1rem; margin-top:2.4em">최근 글</h2>
+<ul class="plist">
+  {% for p in site.posts limit: 5 %}{% include post-row.html post=p %}{% endfor %}
+</ul>
