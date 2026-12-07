@@ -1,8 +1,8 @@
 ---
 layout: post
-order: 8
+tags: [게임개발, 생성형AI, 도구비교, 저작권]
 title: 게임 제작 AI 도구 정리 (2026) — 단계별 비교와 선택
-date: 2026-11-23 10:00:00 +0900
+date: 2026-11-23 10:02:00 +0900
 categories: AI 도구
 description: 게임 제작 파이프라인의 각 단계에서 쓸 만한 AI 도구를 비교합니다. 2D 아트(Scenario·Midjourney), 3D 모델(Tripo·Meshy·Rodin), 코딩(Cursor·Copilot), 오디오(Suno·ElevenLabs), NPC(Inworld), QA·플레이테스트(modl.ai), 홍보(Runway)까지. 규모별 추천 조합과 저작권 주의점을 함께 정리했습니다.
 ---

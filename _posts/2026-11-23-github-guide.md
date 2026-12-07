@@ -1,8 +1,8 @@
 ---
 layout: post
-order: 4
+tags: [Git, GitHub, 브랜치, PullRequest, 협업]
 title: 실전 Git & GitHub 가이드 — 브랜치부터 충돌 해결·되돌리기까지
-date: 2026-11-23 10:00:00 +0900
+date: 2026-11-23 10:06:00 +0900
 categories: Git
 description: clone부터 add·commit·push·pull, 브랜치 전략, 충돌 해결, reset·revert·restore·stash로 되돌리기, Pull Request 흐름, 커밋·브랜치 이름 규칙까지. 각 명령이 무엇을 왜 하는지 함께 설명해 협업에 바로 쓸 수 있게 정리했습니다.
 ---

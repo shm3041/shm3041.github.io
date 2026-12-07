@@ -1,6 +1,6 @@
 ---
 layout: post
-order: 9
+tags: [Ubuntu, Nginx, systemd, HTTPS, GitHubActions, 배포]
 title: Ubuntu VPS에 웹 서비스 올리기 — 첫 접속부터 HTTPS 배포 자동화까지
 date: 2026-12-07 19:00:00 +0900
 categories: 서버

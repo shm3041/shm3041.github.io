@@ -1,8 +1,8 @@
 ---
 layout: post
-order: 1
+tags: [C, 헤더파일, extern, static, 링커]
 title: C언어 코드 구조 분리 — 헤더·소스 나누기부터 extern·static까지
-date: 2026-11-23 10:00:00 +0900
+date: 2026-11-23 10:09:00 +0900
 categories: C언어
 description: C언어에서 파일을 왜 나누는지(번역 단위)부터 선언과 정의의 구분, include guard, 여러 파일이 변수를 공유하는 extern, 파일 안으로 감추는 static, 그리고 Visual Studio에서 자주 만나는 링커 오류까지, 처음 구조를 나눠 보는 사람을 위해 순서대로 정리합니다.
 ---

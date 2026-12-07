@@ -1,8 +1,8 @@
 ---
 layout: post
-order: 6
+tags: [BYOVD, 안티치트, 커널, 드라이버, Windows]
 title: BYOVD로 뚫리는 커널 안티치트 — 원리와 다층 방어
-date: 2026-11-23 10:00:00 +0900
+date: 2026-11-23 10:04:00 +0900
 categories: 보안
 description: 서명된 정상 드라이버의 취약점을 빌려 인증서 없이 커널에 코드를 심는 BYOVD 기법의 원리, Vanguard·EAC·BattlEye 같은 커널 안티치트가 구조적으로 흔들리는 이유, 그리고 취약 드라이버 차단 목록·HVCI·런타임 검증·하드웨어 신뢰·서버 측 탐지로 이어지는 다층 방어를 정리합니다.
 ---

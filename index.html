@@ -71,8 +71,7 @@ layout: default
 <div class="wrap">
   <div class="list-head" id="list-head">전체 {{ site.posts | size }}편</div>
   <ul class="posts" id="posts">
-    {% assign ordered = site.posts | sort: 'order' %}
-    {% for post in ordered %}
+    {% for post in site.posts %}
     <li data-cat="{{ post.categories | first }}">
       <a href="{{ post.url | relative_url }}">
         <div class="meta">
