@@ -16,7 +16,7 @@
       --ink:#1a1917; --ink-2:#34343a; --muted:#6c6d73; --faint:#9b9ca2;
       --line:#eae8e2; --line-2:#dedcd4;
       --accent:#17724f; --accent-2:#0f5a3d; --accent-soft:#e8f1eb;
-      --code-bg:#f7f6f2; --sel:#cfe6d9;
+      --code-bg:#f7f6f2; --sel:#cfe6d9; --edge:rgba(0,0,0,.16);
       /* syntax (light) */
       --c-com:#8a8f88; --c-key:#9a3b86; --c-typ:#1f5fb0; --c-str:#2f7d3f;
       --c-num:#b5531c; --c-fn:#1f5fb0; --c-op:#107a73; --c-pre:#9a3b86; --c-pun:#5a5e63;
@@ -29,7 +29,7 @@
         --ink:#e8eae5; --ink-2:#c4c7c1; --muted:#969b94; --faint:#6a6f69;
         --line:#23271f; --line-2:#2c3129;
         --accent:#4fb088; --accent-2:#6bc5a1; --accent-soft:#16241d;
-        --code-bg:#121512; --sel:#204034;
+        --code-bg:#121512; --sel:#204034; --edge:rgba(255,255,255,.14);
         --c-com:#6f756d; --c-key:#d19ac8; --c-typ:#84b0e8; --c-str:#9fd49a;
         --c-num:#e0996b; --c-fn:#84b0e8; --c-op:#73c9bd; --c-pre:#d19ac8; --c-pun:#9aa09a;
       }
@@ -99,7 +99,16 @@
     .highlight .err { color: inherit; }
 
     /* tables */
-    article table { display: block; overflow-x: auto; }
+    /* 표는 script가 .table-wrap으로 감쌈: 표는 본문 폭을 다 쓰고, 화면보다 넓으면 .table-wrap 안에서 가로 스크롤.
+       가려진 쪽 가장자리에 그림자를 보여 옆으로 더 있다는 것을 알림 (background-attachment local/scroll) */
+    .table-wrap { margin: 1.6em 0; overflow-x: auto;
+      background:
+        linear-gradient(to right, var(--bg) 40%, transparent) left center / 32px 100% no-repeat local,
+        linear-gradient(to left, var(--bg) 40%, transparent) right center / 32px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, var(--edge), transparent) left center / 12px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, var(--edge), transparent) right center / 12px 100% no-repeat scroll; }
+    .table-wrap > table { margin: 0; }
+    td code { white-space: nowrap; }
     table { border-collapse: collapse; width: 100%; margin: 1.6em 0; font-size: .95em; }
     th, td { border-bottom: 1px solid var(--line); padding: 11px 14px; text-align: left; vertical-align: top; }
     thead th { border-bottom: 1.5px solid var(--ink-2); font-weight: 700; white-space: nowrap; color: var(--ink); }
@@ -127,6 +136,8 @@
     @media (max-width: 520px) {
       body { font-size: 16px; } .wrap { padding: 0 18px; }
       h1 { font-size: 1.64rem; } h2 { font-size: 1.26rem; }
+      /* 좁은 화면에서 표 열이 한두 글자 폭으로 눌리지 않게 함 (넘치면 .table-wrap 안에서 가로 스크롤) */
+      th, td { min-width: 6em; }
     }
     /* PC (1080px 이상): 상단바·바닥글을 페이지 폭 1080px에 맞춤 */
     @media (min-width: 1080px) {
@@ -149,6 +160,14 @@
     <div class="wrap">한목이 {{ site.time | date: '%Y' }}년에 쓰고 정리합니다. <a href="https://github.com/shm3041/shm3041.github.io">소스 보기</a></div>
   </footer>
 
+  <script>
+    document.querySelectorAll('main table').forEach(function (t) {
+      var wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      t.parentNode.insertBefore(wrap, t);
+      wrap.appendChild(t);
+    });
+  </script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs';
     document.querySelectorAll('[class*="language-mermaid"]').forEach(function (node) {
